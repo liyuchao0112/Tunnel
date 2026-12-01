@@ -1,26 +1,21 @@
+# =========================================================================
+# TEST_ROBOT：IMU / INS 接入测试目标
+# 通过 -DROBOT_ID=0 选择；只做最少的板级初始化，便于单独验证新 IMU。
+# =========================================================================
 add_library(Test_Robot OBJECT)
 
-set_target_properties(Test_Robot PROPERTIES
-        VERSION 0.0.1    # 通过版本号来辅助判断代码情况
-)
-
 target_sources(Test_Robot PRIVATE
-        pyro_test_app.cpp
-
-        pyro_init_thread.cpp
-        pyro_mission_planer.cpp
+    pyro_mission_planer.cpp
+    pyro_init_thread.cpp
+    pyro_dual_imu_test.cpp
 )
 
 target_include_directories(Test_Robot PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-target_compile_definitions(PYRo PUBLIC
-        TEST_USB_CDC=1 # 开启USBCDC
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 target_link_libraries(Test_Robot PUBLIC
-        stm32cubemx
-        dsppp_lib
-        PYRo
+    stm32cubemx
+    dsppp_lib
+    PYRo
 )
