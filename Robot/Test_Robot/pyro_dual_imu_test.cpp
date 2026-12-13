@@ -4,9 +4,11 @@
 #include "BMI088_middleware.h"
 #include "pyro_bsp_spi.h"
 #include "pyro_bsp_uart.h"
+#include "pyro_bsp_can.h"
 #include "pyro_ins_drv.h"
 #include "pyro_polaris_m1_drv.h"
 #include "pyro_polaris_m1_uart.h"
+#include "pyro_polaris_m1_can.h"
 #include "pyro_usb_cdc_drv.h"
 
 #include "FreeRTOS.h"
@@ -142,13 +144,14 @@ void dual_imu_test_init()
 
     /* ---------------- 外接 PolarisM1（UART7） ---------------- */
     static polaris_m1_uart_t polaris_link(bsp_uart::get_uart7());
+    static polaris_m1_can_t polaris_can(bsp_can::get_can3(), 1);
     polaris_m1_config_t polaris_cfg;
-    polaris_cfg.direct      = 9U;
-    polaris_cfg.rate_hz     = 500U;
-    polaris_cfg.passive     = true;
-    polaris_cfg.active_mask = polaris_m1::CHAN_ALL;
+    polaris_cfg.direct      = 1U;
+    polaris_cfg.rate_hz     = 1000U;
+    polaris_cfg.passive     = false;
+    polaris_cfg.active_mask = 0x07;
     polaris_cfg.send_config = true;
-    static polaris_m1_drv_t polaris(polaris_link, polaris_cfg);
+    static polaris_m1_drv_t polaris(polaris_can, polaris_cfg);
 
     static ins_drv_t polaris_ins("ins_polaris");
     ins_config_t polaris_ins_cfg;
@@ -183,7 +186,7 @@ void dual_imu_test_task(void *argument)
         // }
         // i++;
         // if (!flag)
-        //     g_polaris_ins->request();
+        //     g_polaris_ins->request(0x07);
         send_one(g_onboard_ins, USB_FRAME_ID_BMI);
         send_one(g_polaris_ins, USB_FRAME_ID_POLARIS);
         send_config_logs();
